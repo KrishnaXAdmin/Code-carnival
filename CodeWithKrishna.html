@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code With Krishna</title>
+<style>
+:root{color-scheme:dark;--bg:#07080f;--card:#12141f;--line:#262a3b;--ink:#f4f5fb;--soft:#9aa1b8;--brand:#6d5dfc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b1747,var(--bg) 55%) fixed;color:var(--ink);font-family:system-ui,"Segoe UI",sans-serif}
+main{max-width:1200px;margin:auto;padding:24px 20px 60px}
+h1{font-size:1.7rem;margin:0 0 28px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+h1 a::before{content:"</>";background:var(--brand);color:#fff;border-radius:10px;padding:6px 9px;margin-right:12px;font-family:monospace}
+a.home{color:inherit;text-decoration:none}
+a.home:hover{color:#a5b4fc}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:16px}
+.dash{grid-template-columns:repeat(4,1fr);margin-bottom:48px;gap:16px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;color:inherit;text-decoration:none}
+.card h2,.card h3{margin-top:0}
+.card p{color:var(--soft)}
+a.card{transition:transform .2s,border-color .2s}
+a.card::before{content:"</>";display:inline-block;color:var(--c);border:1px solid var(--c);border-radius:12px;padding:10px 12px;margin-bottom:18px;font:700 1rem monospace}
+a.card::after{content:"Start learning";color:var(--c);font-weight:600}
+a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:var(--c)}
+progress{width:100%;height:8px;appearance:none;border:0;border-radius:8px;overflow:hidden;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--brand)}
+progress::-moz-progress-bar{background:var(--brand)}
+video,.video-wrap{position:relative;width:100%;background:#000;border-radius:16px;aspect-ratio:16/9;margin-bottom:12px;overflow:hidden}
+.video-wrap iframe{width:100%;height:100%;border:0;display:block}
+.popout-block{position:absolute;top:0;right:0;width:64px;height:64px;z-index:2}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+button,input{font:inherit;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{background:var(--brand);border-color:var(--brand);cursor:pointer;font-weight:600}
+button.sec{background:var(--card);border-color:var(--line)}
+dialog{width:min(420px,92vw);border:1px solid var(--line);border-radius:20px;padding:32px;background:var(--card);color:var(--ink);text-align:center}
+dialog::backdrop{background:#000c}
+dialog input,dialog button{width:100%;margin-top:12px}
+@media (max-width:900px){.grid,.dash{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.grid,.dash{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}}
+#intro{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;text-align:center;background:#000;color:#f6f1e4;font-family:Georgia,"Times New Roman",serif;animation:out .6s 2.4s forwards}
+#intro svg{width:150px;fill:none;stroke:#d9b66f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#intro svg *{stroke-dasharray:1;animation:draw 1.4s ease both}
+#intro strong{font-weight:400;font-size:clamp(1.8rem,6vw,3.6rem);margin-top:28px;padding:0 16px;animation:rise .9s .7s both}
+#intro span{width:90px;height:1px;background:#d9b66f;margin-top:20px;animation:rise .9s 1.1s both}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes out{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#intro *{animation:none!important}}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:12px}
+a.card:has(img)::before{display:none}
+</style>
+</head>
+<body>
+<div id="intro"><svg viewBox="0 0 120 120" aria-hidden="true"><path pathLength="1" d="M60 4 108 32V88L60 116 12 88V32Z"/><path pathLength="1" d="M56 43C30 33 25 87 56 77"/><path pathLength="1" d="M68 40V80M91 40 68 62 92 80"/></svg><strong>Code With Krishna</strong><span></span></div>
+<main>
+<h1><a class="home" href="#">Code With Krishna</a></h1>
+<div id="dash" class="grid dash"></div>
+<div id="app"></div>
+<dialog id="welcome"><h2>Welcome to Code With Krishna</h2><p>Enter your name</p>
+<input id="nameBox" maxlength="30"> <button type="button" id="nameBtn">Save and continue</button></dialog>
+</main>
+<script>
+// Google Drive link helper (converts normal share links to embed/image URLs automatically)
+const driveImage = url => {
+  const m = url?.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : url;
+};
+const driveVideo = url => {
+  const m = url?.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  return m ? `https://drive.google.com/file/d/${m[1]}/preview` : url;
+};
+
+// Add your content here. Paste Google Drive share links directly!
+const categories = [
+  {id:"b1", name:"GenAI With Krishna", image:driveImage("https://drive.google.com/file/d/1OZgpHi738vL4eJk6z9vRiF5PgTVBEtx1/view?usp=drive_link"), info:"23 lectures", color:"#22b8cf", lessons:[
+    {title:"01- Introduction to GenAI", video:"https://drive.google.com/file/d/11MBX4vdnzmYOnf6bvW0vG6yzcqILzXgh/view?usp=drive_link"},
+    {title:"02- Prompt Engineering", video:"https://drive.google.com/file/d/1t_dxGhmO5KquYaQwmiU_sdEh0mByRYuy/view?usp=drive_link"},
+    {title:"03- Building AI Agent", video:"https://drive.google.com/file/d/169NNXmkhL5PFw_g3gB47M-XV0YOoyV1X/view?usp=drive_link"},
+    {title:"04- Introduction to RAG", video:"https://drive.google.com/file/d/1QT1TNwJYbMP-gFn-dj4bM2dJGOJvHNlB/view?usp=drive_link"},
+    {title:"05- Streaming ChatGPT Clone Part 01", video:"https://drive.google.com/file/d/1bjkrmip69NxUwSlds-bY0xSOHHiYCmrk/view?usp=drive_link"},
+    {title:"06- Streaming ChatGPT Clone Part 02", video:"https://drive.google.com/file/d/1V0P2VY63E46pBxxUXtRsyTIhjR7tUQgo/view?usp=drive_link"},
+    {title:"07- Advanced RAG Patterns", video:"https://drive.google.com/file/d/1__O5OTVRhCpStIso8HIZ789ggpbmownH/view?usp=drive_link"},
+    {title:"08- Vectorless RAG", video:"https://drive.google.com/file/d/11T4AbOpVQOgaINeumVQ2HKsbBygS0Ufg/view?usp=drive_link"},
+    {title:"09- Memory in AI Agents", video:"https://drive.google.com/file/d/1cOIM5HfSXLr463NaUsaDgluFU09hOOip/view?usp=drive_link"},
+    {title:"10- Introduction to Agent SDK", video:"https://drive.google.com/file/d/16qBdCOMs9DIuoQuiO-2yyUfnnLwu6ME-/view?usp=drive_link"},
+    {title:"11- Building a NotebookLM Clone Part 01", video:"https://drive.google.com/file/d/1BZB2nCwYh0OolI__illorNw8n_Gpy4VG/view?usp=drive_link"},
+    {title:"12- Building a NotebookLM Clone Part 02", video:"https://drive.google.com/file/d/1pmbaAg_iugG7yKqlBdMs8-Um0U2aq9IC/view?usp=drive_link"},
+    {title:"13- Building a NotebookLM Clone Part 03", video:"https://drive.google.com/file/d/12Bn_vie0Hft1PwmbJbt25YOQ87BnA1X9/view?usp=drive_link"},
+    {title:"14- Graph DB and Cypher Queries", video:"https://drive.google.com/file/d/1vMGX7Q4rSB-7t51IpqngcdXPw3LwWhiK/view?usp=drive_link"},
+    {title:"15- Inngest workflows in AI", video:"https://drive.google.com/file/d/1KsQasSl2Ds_4gX1oDXOMdcbKGSyoB1gy/view?usp=drive_link"},
+    {title:"16- Hands on Engineering Claude SDK", video:"https://drive.google.com/file/d/1tb5BGqEhGIwbrXMy6hFFI-2i6-ptQ4uL/view?usp=drive_link"},
+    {title:"17- Introduction to MCP", video:"https://drive.google.com/file/d/1waOHA8TZDREsaNcO9ch_qmZ35lKklLut/view?usp=drive_link"},
+    {title:"18- Claude Skills Development & MCP", video:"https://drive.google.com/file/d/1GnCj65e16JlMpVBqcK0xH0h3EOiTmou2/view?usp=drive_link"},
+    {title:"19- The Voice & Realtime Agents", video:"https://drive.google.com/file/d/1gKwb8c9mfN8qcHKWi8BG9N0bArZInyBl/view?usp=drive_link"},
+    {title:"20- AutoWiki for Git", video:"https://drive.google.com/file/d/1DAHWeArFRt35oOyFrEvPEW9mAXixh1dS/view?usp=drive_link"},
+    {title:"21- AI Pitch Deck", video:"https://drive.google.com/file/d/1ScLIKm48QRcaXExsQjB3TEnHPn8-mPXu/view?usp=drive_link"},
+    {title:"22- Claude Code CLI Agent from Scratch", video:"https://drive.google.com/file/d/1qdRU8IU3uMwB1KKkwNFfE9SDJ0Gt81Kx/view?usp=drive_link"},
+    {title:"23- Building Your AI Engineering Profile", video:"https://drive.google.com/file/d/14aZLZOW7H2rU9wncup4mZ2O10N_szHSB/view?usp=drive_link"}
+  ]},
+  {id:"b2", name:"HLD High Level System Design", image:driveImage("https://drive.google.com/file/d/18o-6pQAYU2IufNkcW-F7VlnE6XYsfcZ8/view?usp=drive_link"), info:"14 lectures", color:"#34d399", lessons:[
+    {title:"01- Class 1 - Client Server Architecture and Networking", video:"https://drive.google.com/file/d/1OEkIcXRvISmLkhhXmYipiTwTewaFziic/view?usp=drive_link"},
+    {title:"02- Class 2 - Networking Short Polling, Long Polling, WebSocket", video:"https://drive.google.com/file/d/1xsQJosql-5iGa9FL9Bw6WC97xZNoLQxb/view?usp=drive_link"},
+    {title:"03- Class 3 - Monolith, Microservices, gRPC, Webhooks", video:"https://drive.google.com/file/d/1aZQCm74TK8nn_3OeBVRSXko3uUXBr4gs/view?usp=drive_link"},
+    {title:"04- Class 4 - CAP Theorem", video:"https://drive.google.com/file/d/1UGQfDadafejUPHSHrY2t6Vy4V-xCDEMm/view?usp=drive_link"},
+    {title:"05- Class 5 - MsgQueues, PubSub, Kafka", video:"https://drive.google.com/file/d/1QA0bUyOe34USYs9A3PIMTkGiyv6QLjTA/view?usp=drive_link"},
+    {title:"06- Class 6 - Caching, Load Balancing", video:"https://drive.google.com/file/d/1tjOXy2qLiYdd9WvDAyXlZivwdUrcw0_F/view?usp=drive_link"},
+    {title:"07- Class 7 - Intro to data storage, Sharding, Scaling, Consistency", video:"https://drive.google.com/file/d/1nLViK8xhA9EyPo0tbpU5F7leUWx-Hfp-/view?usp=drive_link"},
+    {title:"08- Class 8 - MongoDB, Neo4j, InfluxDB, Cassandra", video:"https://drive.google.com/file/d/1QV-XEgYodfuw2gF0sZLl2Hmn7LCYMt5z/view?usp=drive_link"},
+    {title:"09- Class 9 - Distributed Transactions, SQL DB, BLOB", video:"https://drive.google.com/file/d/1N2imnY_UyqVEESR_Hlgh0CmqDmpvQutk/view?usp=drive_link"},
+    {title:"10- Class 10 - Capacity Estimation, Revision", video:"https://drive.google.com/file/d/1KrEIyjBIj7DR_-tqidTObyuZ975Gj4Xt/view?usp=drive_link"},
+    {title:"11- Class 11 - GraphQL, API Design, Rate Limiting, Pagination", video:"https://drive.google.com/file/d/1qsgcoH8TBVaCHW-k-ssczT2KDbSWfAz5/view?usp=drive_link"},
+    {title:"12- Class 12 - Auth, Logging, Monitoring", video:"https://drive.google.com/file/d/10LsFjZLngAoZFW7chBsho_F9pNgs8Hii/view?usp=drive_link"},
+    {title:"14- Class 14 - YouTube System Design", video:"https://drive.google.com/file/d/1elbiZhHpXd65H0gW9TakW0MBHM5f0e_q/view?usp=drive_link"},
+    {title:"15- Class 15 - Uber, Zerodha Mock Interview", video:"https://drive.google.com/file/d/1GxuED4c7BVJaQRwHN18wNlpbZGcstNy8/view?usp=drive_link"}
+  ]},
+  {id:"b3", name:"Advanced C++", image:driveImage("https://drive.google.com/file/d/1n_v164LcYwj0rx-VF6TPpTdoUR5i2GlV/view?usp=drive_link"), info:"6 lectures", color:"#818cf8", lessons:[
+    {title:"01- Day 1", video:"https://drive.google.com/file/d/1J_iYE-SDA0Lt1Ixsk8IIyiBRAAbA-4DS/view?usp=drive_link"},
+    {title:"02- Day 2", video:"https://drive.google.com/file/d/1oZZHunHZig_IAyrr-bosLi3apGq3MySs/view?usp=drive_link"},
+    {title:"03- Day 3", video:"https://drive.google.com/file/d/1z4NzVCAJvSZysnNgcv1_Ah9KLyNVayWH/view?usp=drive_link"},
+    {title:"04- Day 4", video:"https://drive.google.com/file/d/177j2RsZwj0_FTWd6N9mIr6rCp_cgtTCA/view?usp=drive_link"},
+    {title:"05- Day 5", video:"https://drive.google.com/file/d/1qrp_zG0KnF0X5daZ9s-vXsjAnYstpo9y/view?usp=drive_link"},
+    {title:"06- Day 6", video:"https://drive.google.com/file/d/1eIPIYth43x2SXEXVGWS8gGNi6D52Bv8Z/view?usp=drive_link"}
+  ]},
+  {id:"b4", name:"Alpha Plus 6.0 (C ++)", image:driveImage("https://drive.google.com/file/d/1IOClkVQ5DPfPzxH0rLtSSBKQ7TzdQn55/view?usp=drive_link"), info:"2 lectures", color:"#c084fc", lessons:[
+    {title:"01- Orientation Session", video:"https://drive.google.com/file/d/1WU5_WBCB9_ldlCvIwA0ty4UVquv5zsHb/view?usp=drive_link"},
+    {title:"02- Live Practice Session 1", video:"https://drive.google.com/file/d/1tGCQP_455JhQzSSAKHe_lztgXwLhviuO/view?usp=drive_link"}
+  ]},
+  {id:"b5", name:"Batch 5", info:"Course coming soon", color:"#fbbf24", lessons:[]},
+  {id:"b6", name:"Batch 6", info:"Course coming soon", color:"#f472b6", lessons:[]}
+];
+
+const app = document.getElementById("app");
+
+// Data is saved in this browser only
+let data = {name:"", day:"", done:[], secs:0, recent:[], lectures:[], batches:[]};
+try { Object.assign(data, JSON.parse(localStorage.getItem("meraclass"))); } catch(e) {}
+const save = () => { try { localStorage.setItem("meraclass", JSON.stringify(data)); } catch(e) {} };
+function newDay(){
+  const today = new Date().toDateString();
+  if(data.day !== today){ data.day = today; data.done = []; data.secs = 0; }
+}
+const links = keys => keys.map(k => {
+  const [id, n] = k.split("-"), c = categories.find(x => x.id === id);
+  const t = n === undefined ? c?.name : c?.lessons[n]?.title;
+  return t ? `<p><a class="home" href="#${k}">${t}</a></p>` : "";
+}).join("") || "<p>Nothing here yet.</p>";
+function dash(){
+  const mins = Math.floor(data.secs/60), box = document.getElementById("dash");
+  box.innerHTML = `<div class="card"><h3></h3>
+    <p>Lectures ${data.done.length}/5</p><progress max="5" value="${data.done.length}"></progress>
+    <p>Watch time ${mins}/30 min</p><progress max="30" value="${mins}"></progress></div>
+    <div class="card"><h3>Recent</h3>${links(data.recent)}</div>
+    <div class="card"><h3>Saved lectures</h3>${links(data.lectures)}</div>
+    <div class="card"><h3>Saved batches</h3>${links(data.batches)}</div>`;
+  box.querySelector("h3").textContent = `Hello, ${data.name}! Today's target`;
+}
+function saveButton(row, list, key){
+  const b = document.createElement("button");
+  const label = () => b.textContent = data[list].includes(key) ? "Remove from saved" : "Save";
+  b.onclick = () => {
+    data[list] = data[list].includes(key) ? data[list].filter(k => k !== key) : [...data[list], key];
+    save(); label(); dash();
+  };
+  label(); row.append(b);
+}
+function completeButton(row, key){
+  const b = document.createElement("button");
+  b.className = "sec";
+  const label = () => b.textContent = data.done.includes(key) ? "✓ Completed" : "Mark as Complete";
+  b.onclick = () => {
+    newDay();
+    data.done = data.done.includes(key) ? data.done.filter(k => k !== key) : [...data.done, key];
+    save(); label(); dash();
+  };
+  label(); row.append(b);
+}
+let timer = null;
+function track(key){
+  clearInterval(timer);
+  data.recent = [key, ...data.recent.filter(k => k !== key)].slice(0,3);
+  save();
+  const v = app.querySelector("video");
+  if(v){
+    let last = Date.now();
+    v.onplaying = () => last = Date.now();
+    v.ontimeupdate = () => {
+      const now = Date.now();
+      if(!v.paused && !v.seeking){ newDay(); data.secs += Math.min((now-last)/1000, 1); save(); }
+      last = now;
+    };
+    v.onpause = dash;
+    v.onended = () => { newDay(); if(!data.done.includes(key)) data.done.push(key); save(); dash(); };
+  } else if(app.querySelector("iframe")){
+    timer = setInterval(() => {
+      if(!document.hidden){ newDay(); data.secs += 5; save(); dash(); }
+    }, 5000);
+  }
+}
+const card = (href, color, title, text, image) =>
+  `<a class="card" style="--c:${color}" href="${href}">${image ? `<img src="${image}" alt="" onerror="this.remove()">` : ""}<h2>${title}</h2><p>${text}</p></a>`;
+
+function show(){
+  const [id, n] = location.hash.slice(1).split("-");
+  const c = categories.find(x => x.id === id);
+  if(!c){
+    app.innerHTML = `<div class="grid">${categories.map(x =>
+      card("#"+x.id, x.color, x.name, x.info, x.image)).join("")}</div>`;
+  } else if(n === undefined || !c.lessons[n]){
+    app.innerHTML = `<p><a class="home" href="#">← Back</a></p><h2>${c.name}</h2>
+      ${c.lessons.length ? "" : "<p>No lectures yet.</p>"}
+      <div class="grid">${c.lessons.map((l,i) =>
+      card(`#${c.id}-${i}`, c.color, l.title, "")).join("")}</div>`;
+  } else {
+    const l = c.lessons[n];
+    const isDrive = /drive\.google\.com/.test(l.video);
+    app.innerHTML = `<p><a class="home" href="#${c.id}">← Back</a></p><h2>${l.title}</h2>` +
+      (l.video
+        ? (isDrive
+            ? `<div class="video-wrap"><div class="popout-block" title="Protected player"></div><iframe src="${driveVideo(l.video)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`
+            : `<video controls src="${l.video}"></video>`)
+        : `<p>This lesson has no video yet. Add a Google Drive link next to "video" in the code.</p>`);
+  }
+}
+function render(){
+  newDay(); show();
+  const key = location.hash.slice(1), [id, n] = key.split("-");
+  const c = categories.find(x => x.id === id);
+  const row = document.createElement("div");
+  row.className = "btn-row";
+  if(c && n === undefined){ saveButton(row, "batches", key); app.append(row); }
+  else if(c && c.lessons[n]){
+    track(key);
+    saveButton(row, "lectures", key);
+    if(c.lessons[n].video) completeButton(row, key);
+    app.append(row);
+  }
+  dash();
+}
+addEventListener("hashchange", render);
+render();
+{
+  document.getElementById("nameBox").value = data.name;
+  const d = document.getElementById("welcome");
+  d.oncancel = e => e.preventDefault();
+  const go = () => {
+    data.name = document.getElementById("nameBox").value.trim() || "Student";
+    save(); dash(); d.close();
+  };
+  document.getElementById("nameBtn").onclick = go;
+  document.getElementById("nameBox").onkeydown = e => { if(e.key === "Enter") go(); };
+  setTimeout(() => { document.getElementById("intro").remove(); d.showModal(); }, 3000);
+}
+</script>
+</body>
+</html>
